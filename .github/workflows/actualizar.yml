@@ -16,13 +16,17 @@ jobs:
   actualizar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      # Sin acciones externas: solo git y python3 que ya trae el servidor.
+      - name: Bajar el repositorio
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
       - name: Bajar dato oficial
-        run: python scripts/actualizar.py
+        working-directory: sitio
+        run: python3 scripts/actualizar.py
       - name: Guardar cambios
+        working-directory: sitio
         run: |
           if git diff --quiet data/nivel.json; then
             echo "Sin cambios"
