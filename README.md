@@ -1,30 +1,27 @@
 # Río Paraguay en Clorinda
 
-Tablero público con la altura del río Paraguay en Puerto Pilcomayo y un mapa de exposición estimada a crecidas para Clorinda, Formosa.
+Mapa interactivo de exposición estimada a la crecida del río Paraguay en los barrios de Clorinda, Formosa.
 
-- `index.html`: la página.
-- `dem.json`: relieve del mapa (AWS Terrain Tiles, datos abiertos), calibrado al ajuste de 51 m sobre la escala y recortado al lado argentino.
-- `vendor/`: Leaflet 1.9.4 (mapa interactivo).
-- `data/nivel.json`: último dato y serie histórica. Lo actualiza solo GitHub cada 3 horas.
-- `scripts/actualizar.py`: baja el dato de Prefectura Naval Argentina y, de respaldo, del INA (serie 55).
-- `.github/workflows/actualizar.yml`: programa la actualización.
+**Sitio:** https://rioclorinda.github.io
 
-## Cómo publicarlo (una sola vez)
+## Qué muestra
 
-1. En GitHub, **New repository**. Nombre: `rio-clorinda`. Público. Crear.
-2. **Add file → Upload files** y arrastrar todo el contenido de esta carpeta (incluida la carpeta `.github`). **Commit changes**.
-   - Si al arrastrar no aparece `.github` (está oculta en algunas computadoras): **Add file → Create new file**, nombre `.github/workflows/actualizar.yml`, pegar el contenido del archivo y guardar.
-3. **Settings → Actions → General → Workflow permissions**: elegir **Read and write permissions** y guardar.
-4. **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, rama **main**, carpeta **/ (root)**. Guardar.
-5. **Actions → Actualizar altura del río → Run workflow**, para la primera actualización.
-6. En 1 o 2 minutos el sitio queda en `https://SU-USUARIO.github.io/rio-clorinda/`.
+- La altura oficial del río en Puerto Pilcomayo, con sus niveles de alerta (5,35 m) y de evacuación (6,00 m).
+- Un simulador de altura: cómo cambia la exposición de cada barrio y sector a medida que sube el río.
+- El análisis cubre solo el lado argentino.
 
-## Dominio propio (opcional)
+## Actualización
 
-Comprar el dominio (por ejemplo en NIC Argentina, `.com.ar`), cargarlo en **Settings → Pages → Custom domain** y crear en el DNS un registro CNAME hacia `SU-USUARIO.github.io`.
+Los datos se actualizan solos cada 3 horas desde Prefectura Naval Argentina y, de respaldo, desde el INA. Si la fuente no publica un dato nuevo, el sitio muestra el último valor oficial y cuántas horas de demora tiene.
 
-## Para tener en cuenta
+## Aviso importante
 
-- GitHub puede demorar las tareas programadas varios minutos y las pausa si el repositorio pasa 60 días sin cambios (con actualizaciones cada 3 horas eso no ocurre).
-- Si Prefectura publica "S/E" (sin escala), el sitio muestra el último valor válido y la demora en horas.
-- Es una estimación orientativa: no reemplaza los avisos de Defensa Civil.
+Es una **estimación orientativa**. No confirma calles inundadas ni zonas seguras, y no reemplaza a los organismos oficiales. **Ante una emergencia, seguí siempre las indicaciones de Defensa Civil y de las autoridades locales.**
+
+## Fuentes
+
+- Altura del río: [Prefectura Naval Argentina](https://contenidosweb.prefecturanaval.gob.ar/alturas/) · [INA](https://alerta.ina.gob.ar/a5/obs/puntual/series/55)
+- Relieve: [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+- Barrios: [ReNaBaP 2023](https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa) (CC BY)
+- Mapa base: © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) · Imágenes satelitales © Esri
+- Sectores urbanos: Plan Estratégico de Desarrollo Local, Municipio de Clorinda (2007)
