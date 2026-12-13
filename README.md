@@ -3,7 +3,8 @@
 Tablero público con la altura del río Paraguay en Puerto Pilcomayo y un mapa de exposición estimada a crecidas para Clorinda, Formosa.
 
 - `index.html`: la página.
-- `dem.json`: relieve del mapa (AWS Terrain Tiles, datos abiertos), calibrado al ajuste de 51 m sobre la escala.
+- `dem.json`: relieve del mapa (AWS Terrain Tiles, datos abiertos), calibrado al ajuste de 51 m sobre la escala y recortado al lado argentino.
+- `vendor/`: Leaflet 1.9.4 (mapa interactivo).
 - `data/nivel.json`: último dato y serie histórica. Lo actualiza solo GitHub cada 3 horas.
 - `scripts/actualizar.py`: baja el dato de Prefectura Naval Argentina y, de respaldo, del INA (serie 55).
 - `.github/workflows/actualizar.yml`: programa la actualización.
@@ -26,5 +27,4 @@ Comprar el dominio (por ejemplo en NIC Argentina, `.com.ar`), cargarlo en **Sett
 
 - GitHub puede demorar las tareas programadas varios minutos y las pausa si el repositorio pasa 60 días sin cambios (con actualizaciones cada 3 horas eso no ocurre).
 - Si Prefectura publica "S/E" (sin escala), el sitio muestra el último valor válido y la demora en horas.
-- La sección de estaciones de Paraguay (DINAC) se actualiza a mano, editando la línea `const PY=` en `index.html`.
 - Es una estimación orientativa: no reemplaza los avisos de Defensa Civil.
