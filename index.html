@@ -97,7 +97,7 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .foot a{color:var(--river)}
 </style>
   <div class="foot">
-   <p><strong>Es una estimación orientativa.</strong> Compara el relieve del terreno con la altura del río (escala de Puerto Pilcomayo más un ajuste de 51 m). No incluye defensas, bombeo, lluvias ni desagües, y puede errar en más de 1 m. <strong>Seguí siempre los avisos de Defensa Civil.</strong></p>
+   <p><strong>Es una estimación orientativa.</strong> Tu ubicación se usa solo en tu teléfono y no se guarda ni se envía. Compara el relieve del terreno con la altura del río (escala de Puerto Pilcomayo más un ajuste de 51 m). No incluye defensas, bombeo, lluvias ni desagües, y puede errar en más de 1 m. <strong>Seguí siempre los avisos de Defensa Civil.</strong></p>
    <p>Alta: terreno hasta 1 m sobre el agua estimada · Media: 1 a 2,5 m · Baja: 2,5 a 4 m. El color de cada barrio resume sus partes bajas en 500 m a la redonda.</p>
    <p>Fuentes: <a href="https://contenidosweb.prefecturanaval.gob.ar/alturas/">Prefectura Naval Argentina</a> e <a href="https://alerta.ina.gob.ar/a5/obs/puntual/series/55">INA</a> (altura, se actualiza cada 3 h) · <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (relieve) · <a href="https://www.argentina.gob.ar/obras-publicas/sisu/renabap/mapa">ReNaBaP 2023</a> (barrios) · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Esri (satélite) · Plan Estratégico de Desarrollo Local, Municipio de Clorinda, 2007 (sectores).</p>
   </div>
@@ -114,6 +114,12 @@ input[type=range]{flex:1;height:40px;accent-color:var(--hi)}
 .bm{background:#fff;border-radius:8px;box-shadow:0 1px 5px #0004;display:flex;overflow:hidden}
 .bm button{border:0;background:#fff;padding:8px 12px;font-weight:700;font-size:13px;min-height:38px}
 .bm button[aria-pressed=true]{background:var(--deep);color:#fff}
+.gps{background:#fff;border:0;border-radius:8px;box-shadow:0 1px 5px #0004;padding:9px 13px;font-weight:800;font-size:14px;min-height:42px;display:flex;gap:7px;align-items:center;color:var(--ink)}
+.gps[aria-pressed=true]{background:#1261d6;color:#fff}
+.gps i{width:12px;height:12px;border-radius:50%;background:#1261d6;box-shadow:0 0 0 3px #1261d633}
+.gps[aria-pressed=true] i{background:#fff}
+.me{width:18px;height:18px;border-radius:50%;background:#1261d6;border:3px solid #fff;box-shadow:0 0 0 6px #1261d64d,0 2px 6px #0006}
+.toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000;background:#0e2430;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:90%;box-shadow:0 4px 14px #0005}
 </style>
 <script src="vendor/leaflet.js"></script>
 <script>
@@ -142,6 +148,24 @@ const map=L.map('map',{zoomControl:true,minZoom:12,maxZoom:18,maxBounds:[[-25.42
 const calles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imágenes © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
 const BM=L.control({position:'topright'});BM.onAdd=()=>{const d=L.DomUtil.create('div','bm');d.innerHTML='<button data-b="c" aria-pressed="true">Calles</button><button data-b="s" aria-pressed="false">Satélite</button>';L.DomEvent.disableClickPropagation(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.b==='s';if(s){map.removeLayer(calles);sat.addTo(map)}else{map.removeLayer(sat);calles.addTo(map)}for(const x of d.children)x.setAttribute('aria-pressed',x===b)};return d};BM.addTo(map);
+const GP=L.control({position:'topleft'});GP.onAdd=()=>{const b=L.DomUtil.create('button','gps');b.id='gps';b.setAttribute('aria-pressed','false');b.innerHTML='<i></i>Mi ubicación';L.DomEvent.disableClickPropagation(b);b.onclick=toggleGps;return b};GP.addTo(map);
+let watch=null,meDot=null,meAcc=null,meFirst=true,meLast=null;
+function toast(t){let d=document.getElementById('toast');if(!d){d=document.createElement('div');d.id='toast';d.className='toast';d.setAttribute('role','status');map.getContainer().appendChild(d)}d.textContent=t;d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>d.hidden=true,6000)}
+function meInfo(){if(!meLast)return;const {la,lo,acc}=meLast,v=ground(la,lo);let html='<b>Mi ubicación</b><br><small>Precisión aproximada ±'+Math.round(acc)+' m</small><br>';
+ if(v===null)html+='Estás fuera del área del mapa de Clorinda.';else if(v===253)html+='Estás del lado paraguayo: el cálculo vale solo para el lado argentino.';else if(v===255)html+='El punto cae sobre el río o agua permanente.';
+ else{const c=band(v,H),d=(v-H*10)/10;html+=tag(c)+'<br>'+(d<=0?'Tu terreno está unos '+fmt(-d)+' m por debajo':'Tu terreno está unos '+fmt(d)+' m por encima')+' del agua estimada con '+fmt(H)+' m.'}
+ html+='<br><small>Estimación. Seguí los avisos de Defensa Civil.</small>';meDot.bindPopup(html,{autoPan:false});if(meDot.isPopupOpen())meDot.setPopupContent(html)}
+function toggleGps(){const b=document.getElementById('gps');
+ if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false');if(meDot){map.removeLayer(meDot);map.removeLayer(meAcc);meDot=meAcc=null}return}
+ if(!navigator.geolocation||!window.isSecureContext){toast('Este navegador no permite usar la ubicación.');return}
+ b.setAttribute('aria-pressed','true');meFirst=true;toast('Buscando tu ubicación…');
+ watch=navigator.geolocation.watchPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude,acc=p.coords.accuracy||50;meLast={la,lo,acc};
+  if(!meDot){meAcc=L.circle([la,lo],{radius:acc,color:'#1261d6',weight:1.5,fillOpacity:.1,dashArray:'4 3',interactive:false}).addTo(map);meDot=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:5000}).addTo(map)}
+  else{meDot.setLatLng([la,lo]);meAcc.setLatLng([la,lo]).setRadius(acc)}
+  meInfo();
+  if(meFirst){meFirst=false;const tt=document.getElementById('toast');if(tt)tt.hidden=true;const inside=la<N0&&la>S0&&lo>W0&&lo<E0;if(inside){map.setView([la,lo],16);meDot.openPopup()}else toast('Estás fuera del área de Clorinda. Igual podés explorar el mapa.')}
+ },e=>{toast(e.code===1?'No diste permiso de ubicación. Activalo en el navegador para usar esta función.':'No se pudo obtener tu ubicación. Probá de nuevo al aire libre.');navigator.geolocation.clearWatch(watch);watch=null;b.setAttribute('aria-pressed','false')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
 map.createPane('exp').style.zIndex=350;map.createPane('py').style.zIndex=360;
 L.polygon(GEO.py,{pane:'py',stroke:false,fillColor:'#24323a',fillOpacity:.38,interactive:false}).addTo(map);
 L.marker([-25.268,-57.692],{pane:'py',interactive:false,icon:L.divIcon({className:'',html:'<span style="color:#fff;font-weight:800;letter-spacing:.06em;font-size:13px;text-shadow:0 1px 3px #000">PARAGUAY</span>'})}).addTo(map);
@@ -197,6 +221,7 @@ function render(){
   const hi=list.filter(o=>band(o.z.b,H)===0).length;
   return '<details class="sec"'+((open[k]??true)?' open':'')+'><summary><b>'+t+'</b><em style="background:'+(hi?CAT[0][1]:CAT[3][1])+'">'+hi+' en alta</em><small>'+s+'</small></summary><ul class="zl">'+list.map(({z,i})=>{const c=band(z.b,H);return '<li><button data-i="'+i+'"><i style="background:'+CAT[c][1]+'"></i><span>'+z.n+'<small>Alta desde '+fmt(Math.max(0,(z.b-10)/10))+' m</small></span><span class="badge" style="background:'+CAT[c][1]+(c===2?';color:#3a2c00':'')+'">'+CAT[c][0]+'</span></button></li>'}).join('')+'</ul></details>'}).join('');
  cancelAnimationFrame(frame);frame=requestAnimationFrame(paint);
+ if(typeof meInfo==='function')meInfo();
 }
 let frame;
 $('secs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){pick(+b.dataset.i);if(innerWidth<900)$('map').scrollIntoView({behavior:'smooth'})}});
