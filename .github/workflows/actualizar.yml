@@ -10,11 +10,12 @@ permissions:
 
 concurrency:
   group: actualizar
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       # Sin acciones externas: solo git y python3 que ya trae el servidor.
       - name: Bajar el repositorio
@@ -24,6 +25,7 @@ jobs:
         run: git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" sitio
       - name: Bajar dato oficial
         working-directory: sitio
+        timeout-minutes: 4
         run: python3 scripts/actualizar.py
       - name: Guardar cambios
         working-directory: sitio

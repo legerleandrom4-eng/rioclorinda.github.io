@@ -23,10 +23,21 @@ MESES.update({"ENE": 1, "ABR": 4, "AGO": 8, "DIC": 12})
 ESTACIONES = {"BERMEJO": "Bermejo", "FORMOSA": "Formosa"}
 
 
-def bajar(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "rio-clorinda/1.0 (+github pages)"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return r.read().decode("utf-8", "replace")
+def bajar(url, limite=45):
+    """Descarga con tope de tiempo total, para que una fuente lenta no trabe la actualización."""
+    import signal
+
+    def cortar(*_):
+        raise TimeoutError(f"sin respuesta en {limite} s")
+
+    signal.signal(signal.SIGALRM, cortar)
+    signal.alarm(limite)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "rio-clorinda/1.0 (+github pages)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.read().decode("utf-8", "replace")
+    finally:
+        signal.alarm(0)
 
 
 def limpio(s):
